@@ -27,9 +27,9 @@ const LIVE_WARNING = 'Warning: Disassociating this active module will immediatel
 
 export const isExpired = (c: Client) => c.activation === 'pending' && !!c.token && new Date(c.token.expiresAt).getTime() < Date.now();
 export function activationOf(c: Client) {
-  if (c.activation === 'active') return { id: 'active', label: 'Activated', tag: <L.Tag label="Activated" variant="outline" color="green" /> };
-  if (isExpired(c)) return { id: 'expired', label: 'Link expired', tag: <L.Tag label="Link expired" variant="outline" color="orange" /> };
-  return { id: 'pending', label: 'Pending Activation', tag: <L.Tag label="Pending Activation" variant="outline" color="amber" /> };
+  if (c.activation === 'active') return { id: 'active', label: 'Activated', tag: <L.StatusBadge status="active" label="Activated" tone="success" /> };
+  if (isExpired(c)) return { id: 'expired', label: 'Link expired', tag: <L.StatusBadge status="overdue" label="Link expired" tone="danger" /> };
+  return { id: 'pending', label: 'Pending Activation', tag: <L.StatusBadge status="pending" label="Pending Activation" tone="warning" /> };
 }
 const hoursLeft = (c: Client) => (c.token ? Math.max(0, Math.round((new Date(c.token.expiresAt).getTime() - Date.now()) / 3600_000)) : 0);
 
