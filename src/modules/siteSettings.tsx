@@ -11,6 +11,7 @@ import { ActivityPage, HOME, useSaving } from '../engine/pages';
 import { EMAIL, F, Grid, PkPhone, Spacer, phoneErr, req, useForm } from '../engine/form';
 import { ConfirmDialog, DiscardConfirm } from '../engine/Confirm';
 import { addActivity } from '../engine/records';
+import { useDirtyGuard } from '../engine/dirtyGuard';
 import { fmtDateTime } from '../lib/format';
 import { CURRENT_USER } from '../store/constants';
 
@@ -183,6 +184,7 @@ function SiteSettingsPage() {
     secondaryColor: colorErr(v.secondaryColor, 'Secondary color'),
   }));
   const v = form.values;
+  useDirtyGuard(form.dirty);
   const uploading = (['mainLogo', 'emailLogo', 'siteIcon', 'favicon'] as AssetKey[]).some((k) => v[k]?.status === 'uploading');
 
   const save = () => {

@@ -19,6 +19,7 @@ export const P = {
   ports: `${MD}/ports`,
   site: '/site-settings',
   activityLog: '/system-utility/activity-log',
+  account: '/account-settings',
 };
 
 export const NAV: NavSectionDef[] = [
@@ -62,7 +63,7 @@ export function pathFor(id: string): string | undefined {
 
 /** Longest matching menu path wins. */
 export function activeIdFor(pathname: string): string {
-  let best = { id: 'home', len: 0 };
+  let best = { id: pathname === '/' ? 'home' : '', len: 0 };
   for (const f of flat) {
     if (f.path === '/') continue;
     if ((pathname === f.path || pathname.startsWith(f.path + '/')) && f.path.length > best.len) best = { id: f.id, len: f.path.length };

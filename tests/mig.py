@@ -9,5 +9,5 @@ with sync_playwright() as p:
     d['version']=1; d['site']['companyName']='Kept Edit Co'
     pg.evaluate("v=>localStorage.setItem('levotrade-admin-demo', v)", json.dumps(d)); pg.reload(); pg.wait_for_timeout(600)
     d2=json.loads(pg.evaluate("localStorage.getItem('levotrade-admin-demo')"))
-    print('MIGRATION', d2['version']==2 and len(d2['clients'])==7 and d2['site']['companyName']=='Kept Edit Co')
+    print('MIGRATION', d2['version']==3 and len(d2['clients'])==7 and d2['site']['companyName']=='Kept Edit Co')
     b.close()

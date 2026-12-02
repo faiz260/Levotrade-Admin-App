@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { L } from './ds';
+import { isDirty } from './engine/dirtyGuard';
 import { isSignedIn } from './store/db';
 import { BrandingSync } from './app/branding';
 import { P } from './app/nav';
@@ -13,6 +14,7 @@ import { siteRoutes } from './modules/siteSettings';
 import { clientRoutes } from './modules/clients/clients';
 import { clientTypeRoutes } from './modules/clients/clientTypes';
 import { ActivationPage } from './pages/Activation';
+import { accountRoutes } from './modules/account';
 
 /** Same-origin <a href="/…"> clicks (DS breadcrumbs, back buttons, link cells) go through the router. */
 function LinkInterceptor() {
@@ -25,6 +27,8 @@ function LinkInterceptor() {
       const href = a.getAttribute('href');
       if (!href || !href.startsWith('/') || href.startsWith('//')) return;
       e.preventDefault();
+      // Breadcrumbs and links inside a page form with unsaved changes ask first (the shell shows the dialog).
+      if (isDirty() && href !== window.location.pathname) { window.dispatchEvent(new CustomEvent('adm-leave', { detail: href })); return; }
       nav(href);
     };
     document.addEventListener('click', onClick);
@@ -46,7 +50,7 @@ function Guard({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const routes = [...clientRoutes, ...clientTypeRoutes, ...inspectionRoutes, ...paymentTermRoutes, ...incotermRoutes, ...packagingRoutes, ...countryRoutes, ...cityRoutes, ...portRoutes, ...siteRoutes];
+  const routes = [...accountRoutes, ...clientRoutes, ...clientTypeRoutes, ...inspectionRoutes, ...paymentTermRoutes, ...incotermRoutes, ...packagingRoutes, ...countryRoutes, ...cityRoutes, ...portRoutes, ...siteRoutes];
   return (
     <BrowserRouter>
       <LinkInterceptor />

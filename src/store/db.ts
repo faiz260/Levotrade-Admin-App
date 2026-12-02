@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { buildSeed, SCHEMA_VERSION } from './seed';
+import { buildSeed, SCHEMA_VERSION, seedAccount } from './seed';
 import { buildClientSeed } from './seedClients';
 import { CURRENT_USER } from './constants';
 import type { Activity, ActivityAction, DB, Notification } from './types';
@@ -17,7 +17,8 @@ function load(): DB {
       const parsed = JSON.parse(raw) as DB;
       if (parsed.version === VERSION) return parsed;
       // One migration per build chat that adds collections; the browser's earlier edits are kept.
-      if (parsed.version === 1) return migrate1to2(parsed);
+      if (parsed.version === 1) return migrate2to3(migrate1to2(parsed));
+      if (parsed.version === 2) return migrate2to3(parsed);
     }
   } catch {
     /* fall through to seed */
@@ -39,7 +40,18 @@ function migrate1to2(old: DB): DB {
   };
 }
 
+/** v2 → v3: add the signed-in admin's account (Account Settings). */
+function migrate2to3(old: DB): DB {
+  return { ...old, version: 3, account: seedAccount() };
+}
+
+/** Keep the shared CURRENT_USER (used for "by …" stamps and the user menu) in step with Account Settings. */
+function syncMe(d: DB) {
+  if (d.account) Object.assign(CURRENT_USER, { name: d.account.name, email: d.account.email, role: d.account.role });
+}
+
 let state: DB = load();
+syncMe(state);
 const listeners = new Set<() => void>();
 
 function persist() {
@@ -51,6 +63,7 @@ function persist() {
 }
 persist();
 function emit() {
+  syncMe(state);
   persist();
   listeners.forEach((l) => l());
 }

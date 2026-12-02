@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { L } from '../ds';
 import { Shell } from '../app/Shell';
 import { DiscardConfirm } from './Confirm';
+import { clearDirty, useDirtyGuard } from './dirtyGuard';
 import { downloadCsv, dayLabel, fmtDateTime, fmtTime } from '../lib/format';
 import type { Activity } from '../store/types';
 
@@ -111,6 +112,7 @@ export function FormPage(p: {
 }) {
   const nav = useNavigate();
   const [ask, setAsk] = useState(false);
+  useDirtyGuard(p.dirty);
   const leave = () => (p.dirty ? setAsk(true) : nav(p.backTo));
   return (
     <Shell width="form">
@@ -133,7 +135,7 @@ export function FormPage(p: {
         </form>
       </div>
       {p.overlays}
-      <DiscardConfirm open={ask} onKeep={() => setAsk(false)} onDiscard={() => { setAsk(false); nav(p.backTo); }} />
+      <DiscardConfirm open={ask} onKeep={() => setAsk(false)} onDiscard={() => { setAsk(false); clearDirty(); nav(p.backTo); }} />
     </Shell>
   );
 }

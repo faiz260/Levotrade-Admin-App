@@ -103,6 +103,18 @@ export interface Client extends Audit {
   revoked: Record<string, { at: string; records: number }>;
 }
 
+/** The signed-in LevoAdmin (single Super Admin while AI-02 is open). */
+export interface Account {
+  name: string;
+  email: string;
+  phone: string;
+  designation: string;
+  role: string;
+  password: string;
+  passwordChangedAt: string;
+  updatedAt: string;
+}
+
 export interface DB {
   version: number;
   inspectionTypes: InspectionType[];
@@ -117,6 +129,7 @@ export interface DB {
   clients: Client[];
   /** Modules published after the initial release (CL-FR-07). */
   released: string[];
+  account: Account;
   activity: Activity[];
   notifications: Notification[];
 }

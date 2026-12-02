@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { L } from '../ds';
-import { signIn, useDb } from '../store/db';
-import { CURRENT_USER, DEMO_PASSWORD } from '../store/constants';
+import { getDb, signIn, useDb } from '../store/db';
+import { DEMO_PASSWORD } from '../store/constants';
 import { EMAIL } from '../engine/form';
 
 /** Public entry point: reads Company Name, Tagline, Main Logo and the brand colour from Site Settings. */
@@ -28,6 +28,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
 
 export function LoginPage() {
   const nav = useNavigate();
+  const site = useDb();
   const [sp] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,7 +47,8 @@ export function LoginPage() {
     setBusy(true);
     setTimeout(() => {
       setBusy(false);
-      if (email.trim().toLowerCase() !== CURRENT_USER.email || password !== DEMO_PASSWORD) {
+      const acc = getDb().account;
+      if (email.trim().toLowerCase() !== acc.email.toLowerCase() || password !== acc.password) {
         setErrors({ password: 'Email or password is incorrect' });
         return;
       }
@@ -76,9 +78,9 @@ export function LoginPage() {
         <div className="ca-auth__demo">
           <div className="ca-auth__demo-text">
             <span className="ca-auth__demo-label">Demo account</span>
-            <span><code>{CURRENT_USER.email}</code> · <code>{DEMO_PASSWORD}</code></span>
+            <span><code>{site.account.email}</code> · <code>{site.account.password === DEMO_PASSWORD ? DEMO_PASSWORD : 'your new password'}</code></span>
           </div>
-          <L.Button size="sm" variant="secondary-outline" label="Fill in" onClick={() => { setEmail(CURRENT_USER.email); setPassword(DEMO_PASSWORD); setErrors({}); }} />
+          <L.Button size="sm" variant="secondary-outline" label="Fill in" onClick={() => { setEmail(site.account.email); setPassword(site.account.password === DEMO_PASSWORD ? DEMO_PASSWORD : ''); setErrors({}); }} />
         </div>
       </form>
     </AuthLayout>

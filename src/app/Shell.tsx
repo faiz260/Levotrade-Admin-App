@@ -1,11 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { L, toast } from '../ds';
 import { NAV, activeIdFor, pathFor, P } from './nav';
 import { mutate, resetDemoData, signOut, useDb } from '../store/db';
 import { CURRENT_USER } from '../store/constants';
 import { dayLabel } from '../lib/format';
-import { ConfirmDialog } from '../engine/Confirm';
+import { ConfirmDialog, DiscardConfirm } from '../engine/Confirm';
+import { clearDirty, isDirty } from '../engine/dirtyGuard';
 
 function timeAgo(iso: string) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -24,6 +25,14 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
   const [notifOpen, setNotifOpen] = useState(false);
   const [q, setQ] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  /** Navigation started from the shell asks first when a page form has unsaved changes. */
+  const go = (to: string) => (isDirty() ? setLeaveTo(to) : nav(to));
+  useEffect(() => {
+    const onLeave = (e: Event) => setLeaveTo((e as CustomEvent<string>).detail);
+    window.addEventListener('adm-leave', onLeave);
+    return () => window.removeEventListener('adm-leave', onLeave);
+  }, []);
 
   const sections = useMemo(() => NAV.map((s) => ({ id: s.id, label: s.label, items: s.items.map((i) => ({ id: i.id, label: i.label, icon: i.icon, children: i.children?.map((c) => ({ id: c.id, label: c.label })) })) })), []);
   const activeId = activeIdFor(loc.pathname);
@@ -65,7 +74,7 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
         { id: `${P.ports}/new`, label: 'Add Port', module: 'masterdata', icon: 'directions_boat' },
       ] },
     ],
-    onSelect: (item: { id: string }) => nav(item.id),
+    onSelect: (item: { id: string }) => go(item.id),
   };
 
   const userMenu = (
@@ -83,6 +92,7 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
             static
             label="Account"
             actions={[
+              { id: 'account', label: 'Account Settings', icon: 'manage_accounts' },
               { id: 'site', label: 'Site Settings', icon: 'settings' },
               { id: 'reset', label: 'Reset Demo Data', icon: 'restart_alt', description: 'Restore the seeded records' },
               { id: 'sep', separator: true },
@@ -90,9 +100,10 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
             ]}
             onSelect={(id: string) => {
               close();
-              if (id === 'site') nav(P.site);
+              if (id === 'site') go(P.site);
+              if (id === 'account') go(P.account);
               if (id === 'reset') setConfirmReset(true);
-              if (id === 'signout') { signOut(); nav('/login'); }
+              if (id === 'signout') { clearDirty(); signOut(); nav('/login'); }
             }}
           />
         </div>
@@ -108,12 +119,12 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
           activeId={activeId}
           collapsed={collapsed}
           onCollapsedChange={(c: boolean) => { setCollapsed(c); localStorage.setItem('admin-sidebar', c ? '1' : '0'); }}
-          onSelect={(id: string) => { const p = pathFor(id); if (p) nav(p); }}
+          onSelect={(id: string) => { const p = pathFor(id); if (p) go(p); }}
         />
       </div>
       <div className="lt-app__main">
         <L.TopBar
-          search={{ placeholder: 'Search for anything', value: q, onChange: setQ, results, onSelect: (it: { href?: string }) => { if (it.href) { nav(it.href); setQ(''); } } }}
+          search={{ placeholder: 'Search for anything', value: q, onChange: setQ, results, onSelect: (it: { href?: string }) => { if (it.href) { go(it.href); setQ(''); } } }}
           workspace={{ role: 'admin', name: 'LevoAdmin' }}
           quickCreate={quickCreate}
           iconActions={[{ id: 'fs', icon: 'fullscreen', label: 'Full screen', onClick: () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); } }]}
@@ -133,13 +144,14 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
           const n = db.notifications.find((x) => x.id === it.id);
           setRead([it.id]);
           setNotifOpen(false);
-          if (n?.href) nav(n.href);
+          if (n?.href) go(n.href);
         }}
         onItemAction={(action: string, it: { id: string; unread?: boolean }) => {
           if (action === 'toggle') setRead([it.id], !it.unread);
-          if (action === 'open') { const n = db.notifications.find((x) => x.id === it.id); setRead([it.id]); setNotifOpen(false); if (n?.href) nav(n.href); }
+          if (action === 'open') { const n = db.notifications.find((x) => x.id === it.id); setRead([it.id]); setNotifOpen(false); if (n?.href) go(n.href); }
         }}
       />
+      <DiscardConfirm open={!!leaveTo} onKeep={() => setLeaveTo(null)} onDiscard={() => { const to = leaveTo!; setLeaveTo(null); clearDirty(); nav(to); }} />
       <ConfirmDialog
         open={confirmReset}
         title="Reset demo data?"
@@ -148,7 +160,7 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
         confirmIcon="restart_alt"
         tone="danger"
         onCancel={() => setConfirmReset(false)}
-        onConfirm={() => { resetDemoData(); setConfirmReset(false); toast.success('Demo data reset', 'The seeded records are back.'); nav('/'); }}
+        onConfirm={() => { clearDirty(); resetDemoData(); setConfirmReset(false); toast.success('Demo data reset', 'The seeded records are back.'); nav('/'); }}
       />
     </div>
   );

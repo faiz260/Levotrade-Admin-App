@@ -3,7 +3,10 @@ import { COUNTRY_LIST } from './countries';
 import { DEFAULT_PRIMARY, DEFAULT_SECONDARY } from './constants';
 import { buildClientSeed } from './seedClients';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+export const seedAccount = () => ({ name: 'Bilal Hassan', email: 'bilal@levotrade.io', phone: '+92 300 5551234', designation: 'Platform Operations Lead', role: 'Super Admin', password: 'demo1234', passwordChangedAt: daysAgoISO(75), updatedAt: daysAgoISO(75) });
+function daysAgoISO(d: number) { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(10, 0, 0, 0); return t.toISOString(); }
 
 const ADMIN = 'Bilal Hassan';
 const OTHER = 'Sana Iqbal';
@@ -131,7 +134,7 @@ export function buildSeed(): DB {
   notifications.unshift(...cs.notifications);
   return {
     version: SCHEMA_VERSION,
-    clientTypes: cs.clientTypes, clients: cs.clients, released: cs.released,
+    clientTypes: cs.clientTypes, clients: cs.clients, released: cs.released, account: seedAccount(),
     inspectionTypes, paymentTerms, incoterms, packaging, countries, cities, ports,
     site: {
       companyName: 'Levotrade',
