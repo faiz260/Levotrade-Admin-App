@@ -1,4 +1,4 @@
-"""Chat 3: Home dashboard, Account Settings, unsaved-changes guard, v2 -> v3 migration."""
+"""Chat 3: Home, Account Settings, unsaved-changes guard, v2 -> v3 migration."""
 import re, json
 from playwright.sync_api import sync_playwright
 B = 'http://localhost:4173'; ok = 0; bad = []; errs = []
@@ -17,12 +17,8 @@ with sync_playwright() as p:
     pg.goto(B + '/login'); pg.evaluate('localStorage.clear()'); pg.reload()
     login(pg, 'bilal@levotrade.io', 'demo1234')
 
-    # Home dashboard
-    check('home needs attention', pg.get_by_text('Al-Habib Clearing Services: activation link expired').count() > 0)
-    check('home recent activity', pg.get_by_role('heading', name='Recent activity').count() > 0)
-    check('home stat exporters', pg.get_by_text('Exporter clients').count() > 0)
-    pg.get_by_role('button', name='Resend Link').click(); pg.wait_for_timeout(500)
-    check('home resend clears expired row', pg.get_by_text('Al-Habib Clearing Services: activation link expired').count() == 0 and pg.get_by_text('Al-Habib Clearing Services: waiting for activation').count() > 0)
+    # Home: banner + quick access only
+    check('home banner', pg.get_by_text('Active clients').count() > 0 and pg.get_by_text('Needs attention').count() == 0 and pg.get_by_text('Recent activity').count() == 0)
 
     # Account settings via user menu
     pg.locator('button.lt-user').click(); pg.wait_for_timeout(300)
