@@ -482,3 +482,27 @@ b, strong { font-weight: 600; }
 @media (max-width: 900px) { .adm-preview { grid-template-columns: 1fr; } }
 .adm-preview__mailbrand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: 15px; color: var(--neutral-900); }
 .adm-preview__mailbrand .lt-rail-logo, .adm-preview__mailbrand .lt-rail-logo svg { width: 26px; height: 26px; }
+
+/* ---------- Module matrix (Client Types / client Permissions) ---------- */
+.adm-matrix__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--neutral-200); font-size: 13px; color: var(--neutral-600); }
+.adm-matrix__bar b { color: var(--neutral-900); font-weight: 600; }
+.adm-matrix__table th.adm-matrix__cb, .adm-matrix__table td.adm-matrix__cb { width: 56px; }
+.adm-matrix__table td { vertical-align: middle; padding-top: 8px; padding-bottom: 8px; height: auto; min-height: 44px; }
+.adm-matrix__table td .lt-tag { margin-left: var(--space-2); vertical-align: middle; }
+.adm-matrix__name { font-size: 14px; color: var(--neutral-900); }
+.adm-matrix__table tr.is-locked .adm-matrix__name { color: var(--neutral-500); }
+.adm-matrix__hint { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--neutral-500); }
+.adm-matrix__req { font-size: 13px; color: var(--neutral-700); }
+.adm-matrix__req span:not(:last-child)::after { content: ', '; color: var(--neutral-500); }
+.adm-matrix__req .is-missing { color: var(--danger-text, #b42318); }
+.adm-matrix__req .is-none { color: var(--neutral-400); }
+.adm-matrix__meta { font-size: 13px; color: var(--neutral-700); width: 260px; }
+.adm-matrix__lock { display: inline-flex; }
+.adm-matrix__foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--neutral-200); font-size: 12px; line-height: 16px; color: var(--neutral-500); }
+.adm-meta-muted { color: var(--neutral-500); }
+.adm-meta-retained { display: inline-flex; flex-direction: column; gap: 2px; }
+.adm-meta-retained small { font-size: 12px; color: var(--neutral-500); }
+.adm-list-plain { margin: var(--space-2) 0 0; padding-left: 18px; }
+.adm-list-plain li { margin: 2px 0; }
+.adm-status-row { display: inline-flex; align-items: center; gap: var(--space-2); }
+.adm-meta-retained .lt-tag { align-self: flex-start; margin-top: 2px; }

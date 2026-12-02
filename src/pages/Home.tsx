@@ -38,8 +38,8 @@ export function HomePage() {
         title={`${greet}, ${CURRENT_USER.name.split(' ')[0]}`}
         subtitle={`LevoAdmin · ${db.site.companyName} master admin portal`}
         widgets={[
-          { id: 'ports', value: active(db.ports), label: 'Active ports' },
-          { id: 'pack', value: active(db.packaging), label: 'Packaging types' },
+          { id: 'clients', value: active(db.clients), label: 'Active clients' },
+          { id: 'pending', value: db.clients.filter((c) => c.activation === 'pending').length, label: 'Pending activation' },
         ]}
       />
       <L.QuickAccess sections={sections} onOpen={(m: { href?: string }) => m.href && nav(m.href)} />

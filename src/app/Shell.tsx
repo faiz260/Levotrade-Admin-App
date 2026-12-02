@@ -34,6 +34,8 @@ export function Shell({ width = 'full', children }: { width?: 'full' | 'detail' 
     const m = (s?: string) => !!s && s.toLowerCase().includes(term);
     const country = (id: string) => db.countries.find((c) => c.id === id)?.name || '';
     const groups = [
+      { label: 'Clients', items: db.clients.filter((r) => m(r.name) || m(r.subdomain) || m(r.adminEmail)).map((r) => ({ id: r.id, title: r.name, subtitle: `${r.subdomain}.levotrade.com · ${r.adminEmail}`, icon: 'groups', href: `${P.clients}/${r.id}` })) },
+      { label: 'Client Types', items: db.clientTypes.filter((r) => m(r.name) || r.id.toLowerCase() === term).map((r) => ({ id: r.id, title: r.name, subtitle: `Code ${r.id}`, icon: 'account_tree', href: `${P.clientTypes}/${r.id}` })) },
       { label: 'Inspection Types', items: db.inspectionTypes.filter((r) => m(r.name)).map((r) => ({ id: r.id, title: r.name, subtitle: 'Inspection type', icon: 'done_all', href: `${P.inspection}/${r.id}` })) },
       { label: 'Payment Terms', items: db.paymentTerms.filter((r) => m(r.title)).map((r) => ({ id: r.id, title: r.title, subtitle: 'Payment term', icon: 'payments', href: `${P.paymentTerms}/${r.id}` })) },
       { label: 'Incoterms', items: db.incoterms.filter((r) => m(r.code) || m(r.description)).map((r) => ({ id: r.id, title: r.code, subtitle: r.description, icon: 'description', href: `${P.incoterms}/${r.id}` })) },

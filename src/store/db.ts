@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { buildSeed, SCHEMA_VERSION } from './seed';
+import { buildClientSeed } from './seedClients';
 import { CURRENT_USER } from './constants';
 import type { Activity, ActivityAction, DB, Notification } from './types';
 import { uid } from '../lib/format';
@@ -15,12 +16,27 @@ function load(): DB {
     if (raw) {
       const parsed = JSON.parse(raw) as DB;
       if (parsed.version === VERSION) return parsed;
-      // Add a migration here whenever a build chat adds collections (keep the browser's edits).
+      // One migration per build chat that adds collections; the browser's earlier edits are kept.
+      if (parsed.version === 1) return migrate1to2(parsed);
     }
   } catch {
     /* fall through to seed */
   }
   return buildSeed();
+}
+
+/** v1 (master data + site settings) → v2: add Client Types, Clients and module releases. */
+function migrate1to2(old: DB): DB {
+  const c = buildClientSeed();
+  return {
+    ...old,
+    version: 2,
+    clientTypes: c.clientTypes,
+    clients: c.clients,
+    released: c.released,
+    activity: [...c.activity, ...old.activity].sort((a, b) => b.at.localeCompare(a.at)),
+    notifications: [...c.notifications, ...old.notifications],
+  };
 }
 
 let state: DB = load();

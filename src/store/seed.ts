@@ -1,8 +1,9 @@
 import type { Activity, City, Country, DB, Incoterm, InspectionType, Notification, Packaging, PaymentTerm, Port } from './types';
 import { COUNTRY_LIST } from './countries';
 import { DEFAULT_PRIMARY, DEFAULT_SECONDARY } from './constants';
+import { buildClientSeed } from './seedClients';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const ADMIN = 'Bilal Hassan';
 const OTHER = 'Sana Iqbal';
@@ -125,8 +126,12 @@ export function buildSeed(): DB {
     { id: 'n4', at: daysAgo(12, 11, 6), unread: false, module: 'config', moduleLabel: 'Site Settings', icon: 'settings', message: 'Site Settings were updated. The platform cache was refreshed.', href: '/site-settings' },
   ];
 
+  const cs = buildClientSeed();
+  activity.push(...cs.activity);
+  notifications.unshift(...cs.notifications);
   return {
     version: SCHEMA_VERSION,
+    clientTypes: cs.clientTypes, clients: cs.clients, released: cs.released,
     inspectionTypes, paymentTerms, incoterms, packaging, countries, cities, ports,
     site: {
       companyName: 'Levotrade',
@@ -143,6 +148,6 @@ export function buildSeed(): DB {
       cacheVersion: 7,
     },
     activity: activity.sort((a, b) => b.at.localeCompare(a.at)),
-    notifications,
+    notifications: notifications.sort((a, b) => b.at.localeCompare(a.at)),
   };
 }

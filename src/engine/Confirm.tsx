@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { L } from '../ds';
 
 export interface ConfirmProps {
   open: boolean;
   title: string;
-  description?: string;
+  description?: ReactNode;
   confirmLabel: string;
   confirmIcon?: string;
   tone?: 'danger' | 'default';

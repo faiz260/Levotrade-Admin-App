@@ -61,6 +61,48 @@ export interface SiteSettings {
   cacheVersion: number;
 }
 
+export interface ClientTypeRec {
+  id: 'EX' | 'CA' | 'IM' | 'TR';
+  name: string;
+  /** Phase 1 workspaces: Exporter and Clearing Agent. */
+  phase1: boolean;
+  /** Default module template given to new clients. */
+  modules: string[];
+  description: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface Client extends Audit {
+  name: string;
+  clientType: 'EX' | 'CA' | 'IM' | 'TR';
+  subdomain: string;
+  industries: string[];
+  shipmentModes: string[];
+  countryId: string;
+  cityId: string;
+  address: string;
+  ntn: string;
+  stn: string;
+  chal: string;
+  currency: string;
+  plan: 'Monthly' | 'Yearly';
+  adminName: string;
+  adminEmail: string;
+  adminPhone: string;
+  /** Tenant status (logins allowed or blocked). */
+  status: Status;
+  activation: 'pending' | 'active';
+  token: { value: string; issuedAt: string; expiresAt: string } | null;
+  activatedAt?: string;
+  /** Associated workspace modules. */
+  modules: string[];
+  /** Operational records per module (a module with records is "live"). */
+  records: Record<string, number>;
+  /** Disassociated modules whose records are soft-hidden: revocation time and records retained. */
+  revoked: Record<string, { at: string; records: number }>;
+}
+
 export interface DB {
   version: number;
   inspectionTypes: InspectionType[];
@@ -71,6 +113,10 @@ export interface DB {
   cities: City[];
   ports: Port[];
   site: SiteSettings;
+  clientTypes: ClientTypeRec[];
+  clients: Client[];
+  /** Modules published after the initial release (CL-FR-07). */
+  released: string[];
   activity: Activity[];
   notifications: Notification[];
 }

@@ -10,6 +10,9 @@ import { PlaceholderPage, ActivityLogPage } from './pages/Placeholders';
 import { cityRoutes, incotermRoutes, inspectionRoutes, packagingRoutes, paymentTermRoutes, portRoutes } from './modules/masterdata';
 import { countryRoutes } from './modules/masterdata/countries';
 import { siteRoutes } from './modules/siteSettings';
+import { clientRoutes } from './modules/clients/clients';
+import { clientTypeRoutes } from './modules/clients/clientTypes';
+import { ActivationPage } from './pages/Activation';
 
 /** Same-origin <a href="/…"> clicks (DS breadcrumbs, back buttons, link cells) go through the router. */
 function LinkInterceptor() {
@@ -43,7 +46,7 @@ function Guard({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const routes = [...inspectionRoutes, ...paymentTermRoutes, ...incotermRoutes, ...packagingRoutes, ...countryRoutes, ...cityRoutes, ...portRoutes, ...siteRoutes];
+  const routes = [...clientRoutes, ...clientTypeRoutes, ...inspectionRoutes, ...paymentTermRoutes, ...incotermRoutes, ...packagingRoutes, ...countryRoutes, ...cityRoutes, ...portRoutes, ...siteRoutes];
   return (
     <BrowserRouter>
       <LinkInterceptor />
@@ -52,10 +55,9 @@ export default function App() {
       <L.Toaster />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/activate/:token" element={<ActivationPage />} />
         <Route path="/" element={<Guard><HomePage /></Guard>} />
         {routes.map((r) => <Route key={r.path} path={r.path} element={<Guard>{r.element}</Guard>} />)}
-        <Route path={P.clients + '/*'} element={<Guard><PlaceholderPage title="Clients" icon="groups" text="Client onboarding, tenant permissions and activation links are built in the next chat." /></Guard>} />
-        <Route path={P.clientTypes + '/*'} element={<Guard><PlaceholderPage title="Client Types" icon="account_tree" text="Default module packages with dependency rules are built in the next chat." /></Guard>} />
         <Route path={P.activityLog} element={<Guard><ActivityLogPage /></Guard>} />
         <Route path="*" element={<Guard><PlaceholderPage title="Page not found" icon="search_off" text="This page doesn’t exist. Use the side menu to find what you need." /></Guard>} />
       </Routes>
